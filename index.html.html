@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proforma Invoice Request Generator</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PI Request">
+<meta name="theme-color" content="#1F3A52">
+<link rel="apple-touch-icon" id="apple-icon" href="">
+<link rel="icon" id="favicon-link" href="">
+<link rel="manifest" id="manifest-link">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEAE1;
+    --paper-doc:#FBF9F3;
+    --ink:#22282C;
+    --ink-soft:#565B54;
+    --ledger:#1F3A52;
+    --ledger-light:#2E5674;
+    --stamp:#A13D2C;
+    --line:#CAC5B7;
+    --line-strong:#A9A392;
+    --danger:#A13D2C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:1280px;
+    margin:0 auto;
+    padding:32px 24px 64px;
+  }
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:28px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .masthead h1{
+    font-family:'Courier Prime',monospace;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.5px;
+    margin:0;
+  }
+  .masthead p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ledger);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:minmax(320px,420px) 1fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  /* ---- Form panel ---- */
+  .panel{
+    background:#F5F3EC;
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:20px 20px 24px;
+  }
+  .section-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--ledger);
+    margin:22px 0 10px;
+    padding-bottom:6px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-title:first-child{margin-top:0;}
+  .hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+    line-height:1.5;
+  }
+  .letterhead-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:72px;
+    background:#fff;
+    border:1px dashed var(--line-strong);
+    border-radius:4px;
+    padding:10px;
+  }
+  .letterhead-box img{
+    max-height:64px;
+    max-width:100%;
+    object-fit:contain;
+  }
+  .letterhead-box span{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .letterhead-actions{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .btn-file{
+    flex:1;
+    text-align:center;
+    cursor:pointer;
+  }
+  .install-tip{
+    margin-top:16px;
+    padding:10px 12px;
+    background:#EAF0F3;
+    border:1px solid var(--line-strong);
+    border-radius:4px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .install-tip b{
+    display:block;
+    color:var(--ledger);
+    font-size:11.5px;
+    margin-bottom:3px;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:10px 0 4px;
+  }
+  input[type=text], input[type=email], input[type=date], input[type=number], textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:#FFFFFF;
+    border:1px solid var(--line-strong);
+    border-radius:4px;
+    padding:8px 10px;
+    outline:none;
+  }
+  input:focus, textarea:focus{
+    border-color:var(--ledger);
+    box-shadow:0 0 0 2px rgba(31,58,82,0.12);
+  }
+  textarea{resize:vertical; min-height:56px; line-height:1.5;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  .item-row{
+    display:grid;
+    grid-template-columns:1fr 84px 60px 28px;
+    gap:8px;
+    align-items:end;
+    margin-bottom:8px;
+  }
+  .item-row label{margin:10px 0 4px;}
+  .item-row .rm{
+    height:36px;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    border-radius:4px;
+    color:var(--stamp);
+    cursor:pointer;
+    font-size:15px;
+    line-height:1;
+  }
+  .item-row .rm:hover{background:#FBEAE7;}
+  .item-row .rm:disabled{opacity:0.35; cursor:not-allowed;}
+
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    padding:9px 14px;
+    border-radius:4px;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .btn:hover{background:#EFEDE6;}
+  .btn-add{
+    width:100%;
+    margin-top:2px;
+    border-style:dashed;
+    color:var(--ledger);
+  }
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background:var(--ledger);
+    border-color:var(--ledger);
+    color:#fff;
+    flex:1;
+  }
+  .btn-primary:hover{background:var(--ledger-light);}
+  .btn-ghost{
+    color:var(--ink-soft);
+  }
+  #copy-msg{
+    font-size:12px;
+    color:var(--ledger);
+    margin-top:8px;
+    height:14px;
+  }
+
+  /* ---- Document preview ---- */
+  .doc-shell{
+    position:relative;
+    background:var(--paper-doc);
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    box-shadow:0 1px 0 var(--line-strong), 0 6px 18px rgba(34,40,44,0.08);
+    padding:40px 44px 48px;
+    font-family:'Courier Prime',monospace;
+    color:var(--ink);
+  }
+  .doc-shell::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:14px;
+    background-image:radial-gradient(circle, var(--paper) 2.6px, transparent 2.7px);
+    background-size:14px 22px;
+    background-position:0 6px;
+    border-right:1px dashed var(--line-strong);
+  }
+  .stamp{
+    position:absolute;
+    top:34px;
+    right:40px;
+    width:104px;
+    height:104px;
+    border:3px solid var(--stamp);
+    border-radius:50%;
+    color:var(--stamp);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:1px;
+    line-height:1.35;
+    transform:rotate(-11deg);
+    opacity:0.85;
+  }
+  .doc-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:20px;
+    padding-right:120px;
+  }
+  .doc-title{
+    font-size:19px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    margin:0 0 4px;
+  }
+  .doc-sub{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .meta-block{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    text-align:right;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .meta-block div{margin-bottom:2px;}
+  .meta-block b{color:var(--ink); font-weight:600;}
+
+  .rule{
+    border:none;
+    border-top:1.5px solid var(--ink);
+    margin:20px 0;
+  }
+  .rule-thin{
+    border:none;
+    border-top:1px solid var(--line-strong);
+    margin:16px 0;
+  }
+  .addr-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    font-size:13px;
+  }
+  .addr-grid .lbl{
+    font-size:10.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ledger);
+    margin-bottom:4px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .addr-grid .name{font-weight:700; margin:0 0 2px;}
+  .addr-grid p{margin:0; white-space:pre-line; font-size:13px; line-height:1.5;}
+
+  .intro-line{font-size:13.5px; line-height:1.6; margin:18px 0;}
+
+  table.items{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    margin-top:6px;
+  }
+  table.items th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.8px;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--ledger);
+    padding:8px 10px;
+  }
+  table.items th.num, table.items td.num{text-align:right;}
+  table.items td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.items tr:last-child td{border-bottom:1.5px solid var(--ink);}
+  .ri-code{font-family:'IBM Plex Mono',monospace; font-size:12px;}
+
+  .notes-block{font-size:12.5px; margin-top:18px; line-height:1.6;}
+  .notes-block .lbl{
+    font-size:10.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ledger);
+    font-family:'IBM Plex Mono',monospace;
+    margin-bottom:4px;
+  }
+
+  .sign-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-top:40px;
+  }
+  .sign-line{
+    border-top:1px solid var(--ink);
+    padding-top:6px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .sign-line b{display:block; color:var(--ink); font-size:13px; font-weight:700; margin-bottom:2px;}
+
+  .foot-note{
+    margin-top:30px;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    letter-spacing:0.4px;
+  }
+
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none; padding:0;}
+    .masthead, .panel{display:none !important;}
+    .grid{grid-template-columns:1fr; gap:0;}
+    .doc-shell{box-shadow:none; border:none; padding:20px 30px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <div class="eyebrow">Procurement / supplier correspondence</div>
+      <h1>Proforma invoice request generator</h1>
+      <p>Fill in the details on the left. The request document on the right updates as you type.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- FORM -->
+    <div class="panel">
+
+      <div class="section-title" style="margin-top:0;">Your letterhead</div>
+      <p class="hint">Upload your logo or letterhead once — it's saved on this device and appears on every request you generate.</p>
+      <div class="letterhead-box" id="letterhead-box">
+        <img id="letterhead-preview" alt="Letterhead preview" style="display:none;">
+        <span id="letterhead-empty">No letterhead uploaded</span>
+      </div>
+      <div class="letterhead-actions">
+        <label class="btn btn-file" for="letterhead-input">Upload logo / letterhead</label>
+        <input type="file" id="letterhead-input" accept="image/*" style="display:none;">
+        <button class="btn btn-ghost" id="letterhead-remove" type="button">Remove</button>
+      </div>
+
+      <div class="install-tip" id="install-tip">
+        <b>Add this to your home screen</b>
+        <p>iPhone/iPad: tap Share, then "Add to Home Screen".<br>
+        Android Chrome: tap ⋮, then "Install app" or "Add to Home screen".<br>
+        Desktop Chrome/Edge: click the install icon in the address bar.</p>
+      </div>
+
+      <div class="section-title">Reference</div>
+      <div class="row2">
+        <div>
+          <label for="ref-no">Reference no.</label>
+          <input type="text" id="ref-no">
+        </div>
+        <div>
+          <label for="ref-date">Date</label>
+          <input type="date" id="ref-date">
+        </div>
+      </div>
+
+      <div class="section-title">Your company (requester)</div>
+      <label for="buyer-name">Company name</label>
+      <input type="text" id="buyer-name" placeholder="Meridian Trading Co.">
+      <label for="buyer-address">Address</label>
+      <textarea id="buyer-address" placeholder="12 Harbourview Road&#10;Bhopal, Madhya Pradesh, India"></textarea>
+      <div class="row2">
+        <div>
+          <label for="buyer-contact">Contact person</label>
+          <input type="text" id="buyer-contact" placeholder="Requested by">
+        </div>
+        <div>
+          <label for="buyer-email">Email</label>
+          <input type="email" id="buyer-email" placeholder="procurement@company.com">
+        </div>
+      </div>
+
+      <div class="section-title">Supplier</div>
+      <label for="supplier-name">Supplier name</label>
+      <input type="text" id="supplier-name" placeholder="Supplier company name">
+      <label for="supplier-address">Address</label>
+      <textarea id="supplier-address" placeholder="Supplier's registered address"></textarea>
+      <div class="row2">
+        <div>
+          <label for="supplier-attn">Attn</label>
+          <input type="text" id="supplier-attn" placeholder="Sales contact name">
+        </div>
+        <div>
+          <label for="supplier-email">Email</label>
+          <input type="email" id="supplier-email" placeholder="sales@supplier.com">
+        </div>
+      </div>
+
+      <div class="section-title">Items requested</div>
+      <div id="items-list"></div>
+      <button class="btn btn-add" id="add-item" type="button">+ Add item</button>
+
+      <div class="section-title">Terms and notes</div>
+      <label for="notes">Delivery terms, validity, payment terms, etc.</label>
+      <textarea id="notes" placeholder="Please quote FOB unit price, estimated lead time, and quotation validity. Payment terms: 30% advance, balance against proforma invoice."></textarea>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="print-btn" type="button">Print / save as PDF</button>
+        <button class="btn btn-ghost" id="copy-btn" type="button">Copy as text</button>
+      </div>
+      <div id="copy-msg"></div>
+    </div>
+
+    <!-- DOCUMENT PREVIEW -->
+    <div class="doc-shell" id="doc">
+      <div class="stamp">REQUEST<br>FOR<br>PROFORMA<br>INVOICE</div>
+
+      <img id="doc-letterhead" alt="Letterhead" style="display:none; max-height:64px; max-width:70%; object-fit:contain; margin-bottom:12px;">
+
+      <div class="doc-head">
+        <div>
+          <p class="doc-title" id="out-buyer-name">Your company name</p>
+          <p class="doc-sub" id="out-buyer-address">Company address</p>
+        </div>
+      </div>
+
+      <div class="meta-block" style="margin-top:-46px; padding-right:0;">
+        <div><b>Ref:</b> <span id="out-ref">—</span></div>
+        <div><b>Date:</b> <span id="out-date">—</span></div>
+      </div>
+
+      <hr class="rule">
+
+      <div class="addr-grid">
+        <div>
+          <div class="lbl">To (supplier)</div>
+          <p class="name" id="out-supplier-name">Supplier name</p>
+          <p id="out-supplier-address">Supplier address</p>
+          <p style="margin-top:6px;" id="out-supplier-attn"></p>
+        </div>
+        <div>
+          <div class="lbl">Requested by</div>
+          <p class="name" id="out-buyer-contact">Contact name</p>
+          <p id="out-buyer-email"></p>
+        </div>
+      </div>
+
+      <p class="intro-line">Dear Sir/Madam,<br>
+      Please issue a proforma invoice for the items listed below, so that we may proceed with our internal purchase approval and payment arrangements.</p>
+
+      <table class="items">
+        <thead>
+          <tr>
+            <th style="width:52%">Item description</th>
+            <th>RI code</th>
+            <th class="num">Qty</th>
+          </tr>
+        </thead>
+        <tbody id="out-items"></tbody>
+      </table>
+
+      <div class="notes-block" id="notes-wrap" style="display:none;">
+        <div class="lbl">Terms and notes</div>
+        <div id="out-notes"></div>
+      </div>
+
+      <hr class="rule-thin">
+
+      <div class="sign-grid">
+        <div class="sign-line"><b id="sign-name">Contact name</b>Requested by</div>
+        <div class="sign-line"><b id="sign-company">Company name</b>On behalf of the buyer</div>
+      </div>
+
+      <div class="foot-note">This is a request document only and does not constitute a purchase order.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'proformaRequestApp:v1';
+  var itemsList = document.getElementById('items-list');
+  var outItems = document.getElementById('out-items');
+  var itemCount = 0;
+
+  /* ---------- persistence: letterhead + your company details ---------- */
+  function loadSaved(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveAll(){
+    try{
+      var data = {
+        letterhead: currentLetterhead,
+        buyerName: document.getElementById('buyer-name').value,
+        buyerAddress: document.getElementById('buyer-address').value,
+        buyerContact: document.getElementById('buyer-contact').value,
+        buyerEmail: document.getElementById('buyer-email').value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(e){ /* storage unavailable - silently skip */ }
+  }
+
+  var currentLetterhead = null;
+
+  function applyLetterhead(dataUrl){
+    currentLetterhead = dataUrl;
+    var preview = document.getElementById('letterhead-preview');
+    var empty = document.getElementById('letterhead-empty');
+    var docImg = document.getElementById('doc-letterhead');
+    if(dataUrl){
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+      empty.style.display = 'none';
+      docImg.src = dataUrl;
+      docImg.style.display = 'block';
+      document.getElementById('apple-icon').href = dataUrl;
+      document.getElementById('favicon-link').href = dataUrl;
+    } else {
+      preview.style.display = 'none';
+      empty.style.display = 'inline';
+      docImg.style.display = 'none';
+      document.getElementById('apple-icon').removeAttribute('href');
+      document.getElementById('favicon-link').removeAttribute('href');
+    }
+    buildManifest(dataUrl);
+  }
+
+  function buildManifest(iconDataUrl){
+    var manifest = {
+      name: 'Proforma Invoice Request Generator',
+      short_name: 'PI Request',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#EDEAE1',
+      theme_color: '#1F3A52',
+      icons: iconDataUrl ? [{ src: iconDataUrl, sizes: '192x192', type: 'image/png' }] : []
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+  }
+
+  document.getElementById('letterhead-input').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      applyLetterhead(ev.target.result);
+      saveAll();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('letterhead-remove').addEventListener('click', function(){
+    applyLetterhead(null);
+    document.getElementById('letterhead-input').value = '';
+    saveAll();
+  });
+
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    try{
+      var swCode = "self.addEventListener('fetch', function(e){});";
+      var swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
+    }catch(e){}
+  }
+
+  function makeId(){ itemCount++; return 'item-' + itemCount; }
+
+  function addItemRow(desc, ri, qty){
+    var id = makeId();
+    var row = document.createElement('div');
+    row.className = 'item-row';
+    row.dataset.id = id;
+    row.innerHTML =
+      '<div><label>Description</label><input type="text" class="f-desc" placeholder="e.g. Stainless steel hinges, 4 inch"></div>' +
+      '<div><label>RI code</label><input type="text" class="f-ri" placeholder="RI-0042"></div>' +
+      '<div><label>Qty</label><input type="text" class="f-qty" placeholder="100"></div>' +
+      '<button type="button" class="rm" title="Remove item">×</button>';
+    row.querySelector('.f-desc').value = desc || '';
+    row.querySelector('.f-ri').value = ri || '';
+    row.querySelector('.f-qty').value = qty || '';
+    itemsList.appendChild(row);
+
+    row.querySelectorAll('input').forEach(function(inp){
+      inp.addEventListener('input', render);
+    });
+    row.querySelector('.rm').addEventListener('click', function(){
+      if(itemsList.children.length <= 1) return;
+      row.remove();
+      updateRemoveButtons();
+      render();
+    });
+    updateRemoveButtons();
+  }
+
+  function updateRemoveButtons(){
+    var rows = itemsList.querySelectorAll('.item-row');
+    rows.forEach(function(r){
+      r.querySelector('.rm').disabled = rows.length <= 1;
+    });
+  }
+
+  document.getElementById('add-item').addEventListener('click', function(){
+    addItemRow('', '', '');
+    render();
+  });
+
+  function escapeHtml(str){
+    return (str || '').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function fieldVal(id){
+    return document.getElementById(id).value.trim();
+  }
+
+  function render(){
+    document.getElementById('out-buyer-name').textContent = fieldVal('buyer-name') || 'Your company name';
+    document.getElementById('out-buyer-address').textContent = fieldVal('buyer-address') || 'Company address';
+    document.getElementById('out-ref').textContent = fieldVal('ref-no') || '—';
+
+    var dateVal = fieldVal('ref-date');
+    var dateOut = '—';
+    if(dateVal){
+      var d = new Date(dateVal + 'T00:00:00');
+      dateOut = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+    }
+    document.getElementById('out-date').textContent = dateOut;
+
+    document.getElementById('out-supplier-name').textContent = fieldVal('supplier-name') || 'Supplier name';
+    document.getElementById('out-supplier-address').textContent = fieldVal('supplier-address') || 'Supplier address';
+    var attn = fieldVal('supplier-attn');
+    var supEmail = fieldVal('supplier-email');
+    var attnLine = '';
+    if(attn) attnLine += 'Attn: ' + attn;
+    if(supEmail) attnLine += (attnLine ? '  |  ' : '') + supEmail;
+    document.getElementById('out-supplier-attn').textContent = attnLine;
+
+    var contact = fieldVal('buyer-contact');
+    document.getElementById('out-buyer-contact').textContent = contact || 'Contact name';
+    document.getElementById('out-buyer-email').textContent = fieldVal('buyer-email');
+    document.getElementById('sign-name').textContent = contact || 'Contact name';
+    document.getElementById('sign-company').textContent = fieldVal('buyer-name') || 'Company name';
+
+    outItems.innerHTML = '';
+    var rows = itemsList.querySelectorAll('.item-row');
+    rows.forEach(function(r){
+      var desc = r.querySelector('.f-desc').value.trim();
+      var ri = r.querySelector('.f-ri').value.trim();
+      var qty = r.querySelector('.f-qty').value.trim();
+      if(!desc && !ri && !qty) return;
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + (escapeHtml(desc) || '&nbsp;') + '</td>' +
+        '<td class="ri-code">' + (escapeHtml(ri) || '&nbsp;') + '</td>' +
+        '<td class="num">' + (escapeHtml(qty) || '&nbsp;') + '</td>';
+      outItems.appendChild(tr);
+    });
+    if(!outItems.children.length){
+      outItems.innerHTML = '<tr><td colspan="3" style="color:var(--ink-soft); font-style:italic;">No items added yet</td></tr>';
+    }
+
+    var notes = fieldVal('notes');
+    var notesWrap = document.getElementById('notes-wrap');
+    if(notes){
+      notesWrap.style.display = 'block';
+      document.getElementById('out-notes').textContent = notes;
+    } else {
+      notesWrap.style.display = 'none';
+    }
+  }
+
+  ['buyer-name','buyer-address','buyer-contact','buyer-email',
+   'supplier-name','supplier-address','supplier-attn','supplier-email',
+   'ref-no','ref-date','notes'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', render);
+  });
+
+  ['buyer-name','buyer-address','buyer-contact','buyer-email'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', saveAll);
+  });
+
+  document.getElementById('print-btn').addEventListener('click', function(){
+    window.print();
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function(){
+    var lines = [];
+    lines.push('REQUEST FOR PROFORMA INVOICE');
+    lines.push('Ref: ' + (fieldVal('ref-no') || '-') + '   Date: ' + (document.getElementById('out-date').textContent));
+    lines.push('');
+    lines.push('From: ' + (fieldVal('buyer-name') || '-'));
+    if(fieldVal('buyer-address')) lines.push(fieldVal('buyer-address'));
+    lines.push('');
+    lines.push('To: ' + (fieldVal('supplier-name') || '-'));
+    if(fieldVal('supplier-address')) lines.push(fieldVal('supplier-address'));
+    if(fieldVal('supplier-attn')) lines.push('Attn: ' + fieldVal('supplier-attn'));
+    lines.push('');
+    lines.push('Dear Sir/Madam,');
+    lines.push('Please issue a proforma invoice for the items listed below.');
+    lines.push('');
+    lines.push('Item description | RI code | Qty');
+    itemsList.querySelectorAll('.item-row').forEach(function(r){
+      var desc = r.querySelector('.f-desc').value.trim();
+      var ri = r.querySelector('.f-ri').value.trim();
+      var qty = r.querySelector('.f-qty').value.trim();
+      if(desc || ri || qty){
+        lines.push((desc||'-') + ' | ' + (ri||'-') + ' | ' + (qty||'-'));
+      }
+    });
+    if(fieldVal('notes')){
+      lines.push('');
+      lines.push('Terms and notes: ' + fieldVal('notes'));
+    }
+    lines.push('');
+    lines.push('Regards,');
+    lines.push(fieldVal('buyer-contact') || '-');
+    lines.push(fieldVal('buyer-name') || '-');
+
+    var text = lines.join('\n');
+    navigator.clipboard.writeText(text).then(function(){
+      var msg = document.getElementById('copy-msg');
+      msg.textContent = 'Copied to clipboard.';
+      setTimeout(function(){ msg.textContent = ''; }, 2500);
+    }).catch(function(){
+      var msg = document.getElementById('copy-msg');
+      msg.textContent = 'Could not copy automatically — please select and copy the text manually.';
+    });
+  });
+
+  // Restore saved letterhead + your company details
+  var saved = loadSaved();
+  if(saved.buyerName) document.getElementById('buyer-name').value = saved.buyerName;
+  if(saved.buyerAddress) document.getElementById('buyer-address').value = saved.buyerAddress;
+  if(saved.buyerContact) document.getElementById('buyer-contact').value = saved.buyerContact;
+  if(saved.buyerEmail) document.getElementById('buyer-email').value = saved.buyerEmail;
+  applyLetterhead(saved.letterhead || null);
+
+  // Defaults on load
+  var today = new Date();
+  document.getElementById('ref-date').value = today.toISOString().slice(0,10);
+  var refCode = 'RFQ-' + today.toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(Math.random()*900)+100);
+  document.getElementById('ref-no').value = refCode;
+
+  addItemRow('','','');
+  addItemRow('','','');
+  addItemRow('','','');
+  render();
+})();
+</script>
+
+</body>
+</html>
